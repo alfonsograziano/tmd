@@ -50,12 +50,12 @@ export interface CliResult {
   stderr: string;
 }
 
-/** Run the real CLI as a subprocess. */
-export function runCli(args: string[], cwd: string, env: { [key: string]: string } = {}): Promise<CliResult> {
+/** Run the real CLI as a subprocess. Pass `cli` to start it from another path, such as a symlink. */
+export function runCli(args: string[], cwd: string, env: { [key: string]: string } = {}, cli: string = CLI): Promise<CliResult> {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      [CLI, ...args],
+      [cli, ...args],
       {
         cwd,
         env: { ...process.env, NO_COLOR: "1", TMD_TODAY: "2026-09-18", ...env },

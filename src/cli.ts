@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** The `tmd` command line. A thin layer over the library in this folder. */
 
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs, type ParseArgsConfig } from "node:util";
@@ -468,7 +469,16 @@ async function main(): Promise<number> {
   }
 }
 
-const isMain = process.argv[1] !== undefined && import.meta.filename === path.resolve(process.argv[1]);
+/** argv[1] is a symlink when tmd runs from `npm link` or a global bin, so compare real paths. */
+function realPath(file: string): string {
+  try {
+    return realpathSync(file);
+  } catch {
+    return path.resolve(file);
+  }
+}
+
+const isMain = process.argv[1] !== undefined && realPath(import.meta.filename) === realPath(process.argv[1]);
 
 if (isMain) {
   try {

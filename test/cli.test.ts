@@ -2,15 +2,24 @@
 
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { cleanup, codesIn, copyFixture, runCli } from "./helpers.ts";
+import { CLI, cleanup, codesIn, copyFixture, runCli, tempDir } from "./helpers.ts";
 
 after(cleanup);
 
 test("a clean project lints green and exits 0", async () => {
   const root = await copyFixture("clean");
   const result = await runCli(["lint"], root);
+  assert.equal(result.code, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout.trim(), "0 errors, 0 warnings in 7 files");
+});
+
+test("the CLI runs when started through a symlink, as npm link installs it", async () => {
+  const root = await copyFixture("clean");
+  const link = path.join(await tempDir(), "tmd");
+  await symlink(CLI, link);
+  const result = await runCli(["lint"], root, {}, link);
   assert.equal(result.code, 0, result.stdout + result.stderr);
   assert.equal(result.stdout.trim(), "0 errors, 0 warnings in 7 files");
 });
